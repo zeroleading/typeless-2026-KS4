@@ -29,6 +29,9 @@ const DocumentBuilder = {
     if (reportConfig.name === CONFIG.REPORTS.NEXT_STEPS_SUMMARY.name) {
       folderName += " next-steps";
     }
+    if (reportConfig.name === CONFIG.REPORTS.MOCK_REPORT.name) {
+      folderName += " mocks";
+    }
     
     const batchFolder = outputFolder.createFolder(folderName);
     return batchFolder.getId();
@@ -74,6 +77,10 @@ const DocumentBuilder = {
    * @return {boolean} True if all mandatory indicators are present, false otherwise.
    */
   _isSubjectComplete: function(subj, reportName) {
+    if (reportName === CONFIG.REPORTS.MOCK_REPORT.name) {
+      return subj.mck !== '' && subj.mck !== undefined;
+    }
+
     const hasCrnt = subj.crnt !== '' && subj.crnt !== undefined;
     const hasCi1 = subj.ci1 !== '' && subj.ci1 !== undefined;
     const hasCi2 = subj.ci2 !== '' && subj.ci2 !== undefined;
@@ -109,6 +116,10 @@ const DocumentBuilder = {
     if (reportName === CONFIG.REPORTS.NEXT_STEPS_SUMMARY.name) {
       fileName += " next-steps";
     }
+    if (reportName === CONFIG.REPORTS.MOCK_REPORT.name) {
+      fileName += " mocks";
+    }
+
 
     // 1. Create file copy in destination folder
     const newDocFile = templateFile.makeCopy(fileName, destinationFolder);
@@ -213,6 +224,7 @@ const DocumentBuilder = {
     if (subjects && subjects.length > 0) {
       subjects.forEach((subj, index) => {
         const newRow = templateRow.copy();
+
         
         newRow.replaceText('{{subjectName}}', subj.subjectName || '');
         newRow.replaceText('{{teacher}}', subj.teacher || '');
@@ -224,6 +236,7 @@ const DocumentBuilder = {
         newRow.replaceText('{{ci4}}', subj.ci4 || '');
         newRow.replaceText('{{nextSteps1}}', subj.nextSteps1 || '');
         newRow.replaceText('{{nextSteps2}}', subj.nextSteps2 || '');
+        newRow.replaceText('{{mck}}', subj.mck || '');
         
         targetTable.insertTableRow(templateRowIndex + index, newRow);
       });

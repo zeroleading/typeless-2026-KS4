@@ -69,7 +69,8 @@ const CONFIG = Object.freeze({
     subj_ci3: 'ci3',
     subj_ci4: 'ci4',
     subj_ns1: '≣ nextsteps1',
-    subj_ns2: '≣ nextsteps2'
+    subj_ns2: '≣ nextsteps2',
+    subj_mck: 'mck'
   },
 
   // 6. Report Profiles
@@ -81,6 +82,10 @@ const CONFIG = Object.freeze({
     NEXT_STEPS_SUMMARY: {
       name: 'Next Steps Summary',
       templateId: '1Z6O8k6C67vDBp3heHZ-9reT5Glfnc8lLZ-dqpUivf74'
+    },
+    MOCK_REPORT: {
+      name: 'Mock Report',
+      templateId: '1hXrrlNZ6wj_fMRYcZNeXT8YkAxPzwA8TWaJjLJ51de4'
     }
   }
 });

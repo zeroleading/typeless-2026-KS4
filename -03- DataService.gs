@@ -254,6 +254,7 @@ const DataService = {
     const ci4Idx = headers.indexOf((fieldMap['subj_ci4'] || '').toLowerCase());
     const ns1Idx = headers.indexOf((fieldMap['subj_ns1'] || '').toLowerCase());
     const ns2Idx = headers.indexOf((fieldMap['subj_ns2'] || '').toLowerCase());
+    const mckIdx = headers.indexOf((fieldMap['subj_mck'] || '').toLowerCase());
 
     if (adNoColIdx === -1) return; 
 
@@ -273,16 +274,23 @@ const DataService = {
         const rawCi4 = ci4Idx > -1 ? row[ci4Idx] : '';
         const rawNs1 = ns1Idx > -1 ? String(row[ns1Idx]).trim() : '';
         const rawNs2 = ns2Idx > -1 ? String(row[ns2Idx]).trim() : '';
+        const rawMck = mckIdx > -1 ? row[mckIdx] : '';
 
         // --- PRE-FLIGHT AUDIT VALIDATION ---
-        // Verify core assessment indicators and enforce the requirement that at least one Next Step is chosen
+        // Mock Report checks only mock grades; other reports check core indicators and Next Steps
         const missingElements = [];
-        if (rawCrnt === '') missingElements.push('CRNT');
-        if (rawCi1 === '') missingElements.push('CI1');
-        if (rawCi2 === '') missingElements.push('CI2');
-        if (rawCi3 === '') missingElements.push('CI3');
-        if (rawCi4 === '') missingElements.push('CI4');
-        if (rawNs1 === '' && rawNs2 === '') missingElements.push('Next Steps');
+        const isMockReport = reportConfig && reportConfig.name === CONFIG.REPORTS.MOCK_REPORT.name;
+
+        if (isMockReport) {
+          if (rawMck === '') missingElements.push('MCK');
+        } else {
+          if (rawCrnt === '') missingElements.push('CRNT');
+          if (rawCi1 === '') missingElements.push('CI1');
+          if (rawCi2 === '') missingElements.push('CI2');
+          if (rawCi3 === '') missingElements.push('CI3');
+          if (rawCi4 === '') missingElements.push('CI4');
+          if (rawNs1 === '' && rawNs2 === '') missingElements.push('Next Steps');
+        }
 
         if (missingElements.length > 0) {
           studentMap[adNo].auditIssues.push(`${fullSubjectName} (${missingElements.join(', ')})`);
@@ -301,7 +309,8 @@ const DataService = {
           ci3: this._translate(rawCi3, 'CI', translations),
           ci4: this._translate(rawCi4, 'CI', translations),
           nextSteps1: ns1Idx > -1 ? row[ns1Idx] : '', 
-          nextSteps2: ns2Idx > -1 ? row[ns2Idx] : ''
+          nextSteps2: ns2Idx > -1 ? row[ns2Idx] : '',
+          mck: isPeC ? this._translate(rawMck, 'PEC', translations) : this._formatGrade(rawMck)
         };
 
         studentMap[adNo].subjects.push(subjectData);

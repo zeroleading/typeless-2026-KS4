@@ -39,6 +39,7 @@ function buildDynamicMenu() {
     menu.addSeparator(); 
     menu.addItem('Run Progress Review', 'triggerProgressReview');
     menu.addItem('Run Next Steps Summary', 'triggerNextStepsSummary');
+    menu.addItem('Run Mock Report', 'triggerMockReport');
     menuHasItems = true;
   }
 
@@ -66,6 +67,7 @@ function triggerThaw() { Setup.thawImportSheet(); }
 // --- KS4 REPORT TRIGGERS ---
 function triggerProgressReview() { showBatchModal('PROGRESS_REVIEW', 'Progress Reviews'); }
 function triggerNextStepsSummary() { showBatchModal('NEXT_STEPS_SUMMARY', 'Next Steps Summaries'); }
+function triggerMockReport() { showBatchModal('MOCK_REPORT', 'Mock Reports'); }
 
 /**
  * Opens the chunking modal dialog for batch generation.
