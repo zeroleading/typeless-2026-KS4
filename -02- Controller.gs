@@ -35,6 +35,8 @@ function buildDynamicMenu() {
     menu.addItem('Setup Subject Sheets', 'triggerSetup');
     menu.addItem('Freeze Import Data', 'triggerFreeze');
     menu.addItem('Thaw Import Data', 'triggerThaw');
+    menu.addItem('Freeze Attendance Data', 'triggerFreezeAttendance');
+    menu.addItem('Thaw Attendance Data', 'triggerThawAttendance');
     menu.addItem('Create Copy with Permissions', 'createCopyWithPermissions');
     menu.addSeparator(); 
     menu.addItem('Run Progress Review', 'triggerProgressReview');
@@ -63,6 +65,12 @@ function triggerFreeze() { Setup.freezeImportSheet(); }
 
 /** Restores dynamic formulas on the import sheet for MIS data refresh */
 function triggerThaw() { Setup.thawImportSheet(); }
+
+/** Freezes dynamic formulas on the attendance sheet to preserve calculation state */
+function triggerFreezeAttendance() { Setup.freezeAttendance(); }
+
+/** Restores dynamic formulas on the attendance sheet for MIS data refresh */
+function triggerThawAttendance() { Setup.thawAttendance(); }
 
 // --- KS4 REPORT TRIGGERS ---
 function triggerProgressReview() { showBatchModal('PROGRESS_REVIEW', 'Progress Reviews'); }

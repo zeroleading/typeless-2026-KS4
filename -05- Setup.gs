@@ -244,6 +244,130 @@ const Setup = {
   },
 
   /**
+   * Freezes the attendance sheet and its associated access sheet cell into a dedicated backup sheet.
+   */
+  freezeAttendance: function() {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const attSheet = ss.getSheetByName(CONFIG.ATTENDANCE.targetSheetName);
+
+    if (!attSheet) {
+      console.log(`Sheet "${CONFIG.ATTENDANCE.targetSheetName}" not found.`);
+      ss.toast(`Error: Sheet "${CONFIG.ATTENDANCE.targetSheetName}" not found.`, 'Typeless');
+      return;
+    }
+
+    const attFormula = attSheet.getRange(CONFIG.ATTENDANCE.formulaCell).getFormula();
+    const accessSheet = ss.getSheetByName(CONFIG.ATTENDANCE.accessSheetName);
+    let accessFormula = '';
+    let accessValue = '';
+
+    if (accessSheet) {
+      const accessRange = accessSheet.getRange(CONFIG.ATTENDANCE.accessCell);
+      accessFormula = accessRange.getFormula();
+      accessValue = accessRange.getValue();
+    }
+
+    if (attFormula === '' && accessFormula === '') {
+      console.log('No attendance formulas found to freeze.');
+      ss.toast('No attendance formulas found to freeze.', 'Typeless');
+      return;
+    }
+
+    const backupData = [['Cell', 'Formula', 'Range', 'Sheet']];
+
+    if (attFormula !== '') {
+      backupData.push([
+        CONFIG.ATTENDANCE.formulaCell,
+        "'" + attFormula,
+        CONFIG.ATTENDANCE.dataRange,
+        CONFIG.ATTENDANCE.targetSheetName
+      ]);
+    }
+
+    if (accessFormula !== '') {
+      backupData.push([
+        CONFIG.ATTENDANCE.accessCell,
+        "'" + accessFormula,
+        CONFIG.ATTENDANCE.accessCell,
+        CONFIG.ATTENDANCE.accessSheetName
+      ]);
+    }
+
+    let backupSheet = ss.getSheetByName(CONFIG.ATTENDANCE.backupSheetName);
+    if (!backupSheet) {
+      backupSheet = ss.insertSheet(CONFIG.ATTENDANCE.backupSheetName);
+      backupSheet.hideSheet();
+    } else {
+      backupSheet.clear();
+    }
+
+    backupSheet.getRange(1, 1, backupData.length, 4).setValues(backupData);
+
+    if (attFormula !== '') {
+      const dataRange = attSheet.getRange(CONFIG.ATTENDANCE.dataRange);
+      dataRange.setValues(dataRange.getValues());
+    }
+
+    if (accessFormula !== '') {
+      accessSheet.getRange(CONFIG.ATTENDANCE.accessCell).setValue(accessValue);
+    }
+
+    const totalFrozen = backupData.length - 1;
+    attSheet.getRange(CONFIG.ATTENDANCE.statusCell).setValue('🥶');
+    console.log(`Successfully froze ${totalFrozen} attendance formula(s).`);
+    ss.toast(`Successfully froze ${totalFrozen} attendance formula(s).`, 'Typeless');
+  },
+
+  /**
+   * Restores the attendance sheet and its associated access sheet cell from the attendance backup sheet.
+   */
+  thawAttendance: function() {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const attSheet = ss.getSheetByName(CONFIG.ATTENDANCE.targetSheetName);
+    const backupSheet = ss.getSheetByName(CONFIG.ATTENDANCE.backupSheetName);
+
+    if (!attSheet || !backupSheet) {
+      console.log("Missing 'att' or attendance backup sheet. Cannot thaw.");
+      ss.toast("Error: Missing 'att' or attendance backup sheet.", 'Typeless');
+      return;
+    }
+
+    const backupData = backupSheet.getDataRange().getValues();
+    if (backupData.length <= 1) return;
+
+    const accessSheet = ss.getSheetByName(CONFIG.ATTENDANCE.accessSheetName);
+    let restoreCount = 0;
+
+    for (let i = 1; i < backupData.length; i++) {
+      const cellAddress = backupData[i][0];
+      let formulaString = String(backupData[i][1]);
+
+      if (formulaString.startsWith("'")) {
+        formulaString = formulaString.substring(1);
+      }
+
+      const rangeAddress = backupData[i][2];
+      const targetSheetName = String(backupData[i][3]).trim();
+
+      if (targetSheetName === CONFIG.ATTENDANCE.accessSheetName) {
+        if (accessSheet) {
+          accessSheet.getRange(cellAddress).setFormula(formulaString);
+          restoreCount++;
+        }
+      } else {
+        attSheet.getRange(rangeAddress).clearContent();
+        attSheet.getRange(cellAddress).setFormula(formulaString);
+        restoreCount++;
+      }
+    }
+
+    backupSheet.clear();
+    attSheet.getRange(CONFIG.ATTENDANCE.statusCell).setValue('🫠');
+    console.log(`Successfully thawed ${restoreCount} attendance formula(s).`);
+    ss.toast(`Successfully thawed ${restoreCount} attendance formula(s).`, 'Typeless');
+  },
+
+  /**
    * Main loop to gather subject codes and clone the template for each.
    * @private
    */

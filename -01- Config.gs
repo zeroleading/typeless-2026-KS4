@@ -34,6 +34,20 @@ const CONFIG = Object.freeze({
     statusCell: 'A1'   
   },
 
+  // 3b. Attendance Sheet Controls
+  ATTENDANCE: {
+    targetSheetName: 'att',
+    accessSheetName: 'access',
+    backupSheetName: 'att-backup',
+    // [ACTION_REQUIRED]: Update with your attendance formula cell on the att sheet
+    formulaCell: 'INSERT_ATT_FORMULA_CELL_HERE',
+    // [ACTION_REQUIRED]: Update with your attendance data range or named range to flatten and clear
+    dataRange: 'INSERT_ATT_DATA_RANGE_HERE',
+    // [ACTION_REQUIRED]: Update with your moved attendance cell on the access sheet
+    accessCell: 'INSERT_ACCESS_ATT_CELL_HERE',
+    statusCell: 'A1'
+  },
+
   // 4. Setup & Map Controls
   SCOPE: {
     subjectDetailsRange: 'scopeSubjectDetails',
