@@ -39,12 +39,9 @@ const CONFIG = Object.freeze({
     targetSheetName: 'att',
     accessSheetName: 'access',
     backupSheetName: 'att-backup',
-    // [ACTION_REQUIRED]: Update with your attendance formula cell on the att sheet
-    formulaCell: 'INSERT_ATT_FORMULA_CELL_HERE',
-    // [ACTION_REQUIRED]: Update with your attendance data range or named range to flatten and clear
-    dataRange: 'INSERT_ATT_DATA_RANGE_HERE',
-    // [ACTION_REQUIRED]: Update with your moved attendance cell on the access sheet
-    accessCell: 'INSERT_ACCESS_ATT_CELL_HERE',
+    formulaCell: 'B6',
+    dataRange: 'importAttendance',
+    accessCell: 'H2',
     statusCell: 'A1'
   },
 
