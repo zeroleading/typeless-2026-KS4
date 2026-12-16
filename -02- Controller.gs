@@ -85,18 +85,41 @@ function triggerMockReport() { showBatchModal('MOCK_REPORT', 'Mock Reports'); }
  */
 function showBatchModal(configKey, friendlyName) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ui = SpreadsheetApp.getUi();
   const importSheet = ss.getSheetByName('import'); 
   
   // Guard against reading volatile array formulas while calculations are live
   if (importSheet) {
     const status = importSheet.getRange('A1').getValue();
     if (status !== '🥶') {
-      SpreadsheetApp.getUi().alert(
+      ui.alert(
         'Validation Error', 
         'The import sheet must be frozen (🥶) before generating reports. Please use the menu: Typeless Reports > Freeze Import Data.', 
-        SpreadsheetApp.getUi().ButtonSet.OK
+        ui.ButtonSet.OK
       );
       return;
+    }
+  }
+
+  // Prompt to freeze attendance data before generating Progress Reviews
+  if (configKey === 'PROGRESS_REVIEW') {
+    const attSheet = ss.getSheetByName(CONFIG.ATTENDANCE.targetSheetName);
+    if (attSheet) {
+      const attStatus = attSheet.getRange(CONFIG.ATTENDANCE.statusCell).getValue();
+      if (attStatus !== '🥶') {
+        const freezeResult = ui.alert(
+          'Freeze Attendance Data?',
+          'The attendance sheet is currently active (thawed). It is recommended to freeze it before generating Progress Reviews.\n\nWould you like to freeze the attendance data now?',
+          ui.ButtonSet.YES_NO_CANCEL
+        );
+
+        if (freezeResult === ui.Button.YES) {
+          Setup.freezeAttendance();
+        } else if (freezeResult === ui.Button.CANCEL || freezeResult === ui.Button.CLOSE) {
+          ui.alert('Report generation cancelled.');
+          return;
+        }
+      }
     }
   }
 
@@ -110,7 +133,7 @@ function showBatchModal(configKey, friendlyName) {
       .setHeight(380)
       .setTitle('Batch Generator');
       
-  SpreadsheetApp.getUi().showModalDialog(html, 'Report Engine');
+  ui.showModalDialog(html, 'Report Engine');
 }
 
 /**
